@@ -18,43 +18,44 @@ export type Database = {
         Row: {
           age: number | null
           created_at: string
-          features: Json
+          features: NonNullable<Json>
           id: string
           model_version: string
           patient_ref: string
-          quality: Json
+          quality: NonNullable<Json>
           risk_level: string | null
           risk_score: number | null
           sex: string | null
-          sources: Json
+          sources: NonNullable<Json>
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           age?: number | null
           created_at?: string
-          features?: Json
+          features?: NonNullable<Json>
           id: string
           model_version?: string
           patient_ref?: string
-          quality?: Json
+          quality?: NonNullable<Json>
           risk_level?: string | null
           risk_score?: number | null
           sex?: string | null
-          sources?: Json
+          sources?: NonNullable<Json>
           user_id?: string
         }
         Update: {
           age?: number | null
           created_at?: string
-          features?: Json
+          features?: NonNullable<Json>
           id?: string
           model_version?: string
           patient_ref?: string
-          quality?: Json
+          quality?: NonNullable<Json>
           risk_level?: string | null
           risk_score?: number | null
           sex?: string | null
-          sources?: Json
+          sources?: NonNullable<Json>
           user_id?: string
         }
         Relationships: []
