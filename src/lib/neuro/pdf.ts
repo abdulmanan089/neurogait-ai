@@ -72,10 +72,45 @@ export async function buildReportPdf(s: Session, risk: RiskResult): Promise<Blob
   return doc.output("blob");
 }
 
-export function downloadBlob(blob: Blob, filename: string) {
+function isIosDevice() {
+  const { userAgent, platform, maxTouchPoints } = navigator;
+  return /iPad|iPhone|iPod/.test(userAgent) || (platform === "MacIntel" && maxTouchPoints > 1);
+}
+
+/** Call synchronously from the download button so iOS does not block the tab. */
+export function preparePdfPreview(): Window | null | undefined {
+  if (!isIosDevice()) return undefined;
+  const preview = window.open("about:blank", "_blank");
+  if (preview) {
+    preview.opener = null;
+    preview.document.title = "Preparing NeuroGait PDF";
+    if (preview.document.body) preview.document.body.innerText = "Preparing your PDF…";
+  }
+  return preview;
+}
+
+export function downloadBlob(blob: Blob, filename: string, previewWindow?: Window | null) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
+
+  // WebKit can turn an asynchronous, forced PDF blob download into a text file
+  // named document.txt containing "Client cancelled". Show the real PDF instead;
+  // Safari's Share > Save to Files then saves it reliably.
+  if (blob.type === "application/pdf" && isIosDevice()) {
+    if (previewWindow && !previewWindow.closed) {
+      previewWindow.location.href = url;
+      return;
+    }
+    // Popup-blocked fallback: open in this tab rather than failing the download.
+    a.target = "_self";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Keep the object URL alive while Safari is displaying the PDF.
+    return;
+  }
+
   a.download = filename;
   document.body.appendChild(a);
   a.click();

@@ -6,7 +6,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AssessmentProvider, useAssessment } from "@/lib/neuro/store";
 import { computeRisk } from "@/lib/neuro/scoring";
 import { useMlRisk } from "@/lib/neuro/ml";
-import { buildReportPdf, downloadBlob } from "@/lib/neuro/pdf";
+import { buildReportPdf, downloadBlob, preparePdfPreview } from "@/lib/neuro/pdf";
 import { Dashboard } from "@/components/neuro/Dashboard";
 import { Intake } from "@/components/neuro/Intake";
 import { MotorTest } from "@/components/neuro/MotorTest";
@@ -55,11 +55,16 @@ function App() {
   };
   const downloadPdf = async () => {
     if (!session) return;
+    // Open the iOS preview tab now, while the button still has user activation.
+    const previewWindow = preparePdfPreview();
+    // If iOS blocks that tab, the same-tab fallback can be reopened from history.
+    if (previewWindow === null) save();
     try {
       const blob = await buildReportPdf(session, risk);
       const ref = (session.patient.patientId || session.patient.name || "patient").replace(/[^a-z0-9-_]+/gi, "_");
-      downloadBlob(blob, `NeuroGait_${ref}_${session.createdAt.slice(0, 10)}.pdf`);
+      downloadBlob(blob, `NeuroGait_${ref}_${session.createdAt.slice(0, 10)}.pdf`, previewWindow);
     } catch {
+      previewWindow?.close();
       toast.error("Could not create the PDF. Please try again.");
     }
   };
